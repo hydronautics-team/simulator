@@ -52,6 +52,10 @@ docker compose exec simulator bash
 - `gpus: all` + `NVIDIA_DRIVER_CAPABILITIES=all` — GPU и OpenGL внутри контейнера;
 - `DISPLAY`, `/tmp/.X11-unix`, `XAUTHORITY` — окно Gazebo на мониторе хоста;
 - `network_mode: host` — gz-transport и ROS 2 DDS видят и другие контейнеры, и хост.
+- `GZ_IP=127.0.0.1` — сервер и GUI Gazebo гарантированно находят друг друга на
+  хостах с несколькими сетевыми интерфейсами. Для доступа к gz-transport с
+  другого компьютера задай перед запуском LAN-адрес, например
+  `GZ_IP=192.168.1.10 docker compose up -d`.
 
 Проверка GPU в контейнере:
 
@@ -229,6 +233,9 @@ colcon test-result --verbose
   `nvidia-smi`; `exec` и `restart` настройки GPU не подхватывают.
 - **Окно Gazebo не открывается** — на хосте `xhost +local:root`, проверить
   `echo $DISPLAY` и что смонтирован `/tmp/.X11-unix`.
+- **GUI бесконечно пишет `requesting list of world names`** — сервер и GUI не
+  нашли друг друга через gz-transport. Пересоздай контейнер, чтобы применилось
+  значение `GZ_IP` из Compose: `docker compose up -d --force-recreate`.
 - **Графики идут «столбиками», значения скачут в ноль** — на топик пишут
   несколько издателей: оставшийся телеоп/мост от прошлого запуска или второй
   симулятор в том же ROS-домене (плоттер предупредит в логе: `topic ... has N

@@ -8,6 +8,15 @@ FROM osrf/ros:${ROS_DISTRO}-simulation
 
 # Build, test and GPU (OpenGL) runtime dependencies of this workspace.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl && \
+    . /etc/os-release && \
+    curl -fsSL \
+      "https://github.com/ros-infrastructure/ros-apt-source/releases/download/1.3.0/ros2-apt-source_1.3.0.${VERSION_CODENAME}_all.deb" \
+      -o /tmp/ros2-apt-source.deb && \
+    rm -f /etc/apt/sources.list.d/ros2.list \
+      /etc/apt/sources.list.d/ros2-latest.list && \
+    dpkg -i /tmp/ros2-apt-source.deb && \
+    apt-get update && apt-get install -y --no-install-recommends \
     libegl1 \
     libeigen3-dev \
     libgl1 \
@@ -20,10 +29,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-tk \
     ros-${ROS_DISTRO}-ament-cmake-gtest \
     ros-${ROS_DISTRO}-launch-testing-ament-cmake \
+    ros-${ROS_DISTRO}-rmw-cyclonedds-cpp \
     ros-${ROS_DISTRO}-rqt-image-view \
     ros-${ROS_DISTRO}-rqt-plot \
     ros-${ROS_DISTRO}-xacro \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -f /tmp/ros2-apt-source.deb && rm -rf /var/lib/apt/lists/*
 
 # NVIDIA container runtime: with the GPU passed through, expose every driver
 # capability (the graphics one is required by the Gazebo Sim GUI / GPU

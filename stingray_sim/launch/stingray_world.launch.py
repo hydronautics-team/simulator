@@ -32,6 +32,9 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('paused', default_value='false'),
         DeclareLaunchArgument('debug', default_value='false'),
+        DeclareLaunchArgument(
+            'robot_z', default_value='-2.0',
+            description='Initial vehicle centre depth in the world frame'),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(world_launch),
             launch_arguments={
@@ -45,7 +48,8 @@ def generate_launch_description():
             launch_arguments={
                 'world': LaunchConfiguration('world_name'),
                 'name': 'stingray',
-                'x': '0.0', 'y': '0.0', 'z': '-2.0',
+                'x': '0.0', 'y': '0.0',
+                'z': LaunchConfiguration('robot_z'),
                 'yaw': '0.0',
                 'thrusters': 'true',
                 'debug': LaunchConfiguration('debug'),

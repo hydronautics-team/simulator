@@ -44,6 +44,16 @@ services:
       - QT_X11_NO_MITSHM=1
       - XAUTHORITY=/root/.Xauthority
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      # Use the same RMW as the Humble mission containers. Fast DDS graph
+      # discovery is not wire-compatible between these ROS distributions.
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - >-
+        CYCLONEDDS_URI=<CycloneDDS><Domain><General><Interfaces><NetworkInterface
+        name="lo"/></Interfaces><AllowMulticast>true</AllowMulticast></General></Domain></CycloneDDS>
+      # Bind Gazebo Transport discovery to a deterministic interface.  On
+      # multi-interface hosts its automatic choice can make the server and GUI
+      # miss each other even though they run in the same container.
+      - GZ_IP=${GZ_IP:-127.0.0.1}
       - __GLX_VENDOR_LIBRARY_NAME=nvidia
       # Load only the NVIDIA EGL vendor: without this, glvnd also loads Mesa's
       # EGL, which probes the NVIDIA device nodes injected by the toolkit and
@@ -62,7 +72,6 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority:ro
       - .:/ws/src/simulator
-    ipc: host
     stdin_open: true
     tty: true
     working_dir: /ws

@@ -59,6 +59,12 @@ def to_bool(value: str):
 
 
 def launch_setup(context, *args, **kwargs):
+    # ros_gz_sim's launch file builds ``additional_env`` from ``os.environ``
+    # instead of reading the launch context.  Keep the process environment in
+    # sync with SetEnvironmentVariable below, otherwise model://sea_floor and
+    # model://ocean_surface are not resolved with some launch versions.
+    os.environ['GZ_SIM_RESOURCE_PATH'] = GZ_RESOURCE_PATH
+
     gui = to_bool(Lc('gui').perform(context))
     paused = to_bool(Lc('paused').perform(context))
     verbose = to_bool(Lc('verbose').perform(context))
